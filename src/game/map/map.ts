@@ -19,24 +19,29 @@ const v = (x: number, z: number): Vec => ({ x, z });
 
 // Team 0 defende o canto sudoeste e team 1 o nordeste. As três rotas
 // contornam a selva central e convergem junto às bases, como numa arena MOBA.
-export const TOP_LANE: Vec[] = [v(-54, 28), v(-39, 36), v(-15, 36), v(10, 27), v(31, 10), v(54, -28)];
+export const TOP_LANE: Vec[] = [v(-54, 28), v(-60, 10), v(-60, -17), v(-48, -35), v(-20, -39), v(16, -39), v(40, -31), v(54, -28)];
 export const MID_LANE: Vec[] = [v(-54, 28), v(-34, 14), v(-14, 5), v(14, -5), v(34, -14), v(54, -28)];
-export const BOT_LANE: Vec[] = [v(-54, 28), v(-48, 8), v(-40, -14), v(-20, -34), v(8, -37), v(54, -28)];
+export const BOT_LANE: Vec[] = [v(-54, 28), v(-45, 34), v(-15, 39), v(18, 39), v(43, 31), v(58, 12), v(58, -16), v(54, -28)];
 
 export const CORRIDORS: Corridor[] = [
   { pts: TOP_LANE, half: 4.5, lane: true },
   { pts: MID_LANE, half: 4.5, lane: true },
   { pts: BOT_LANE, half: 4.5, lane: true },
-  { pts: [v(-42, 28), v(-24, 16), v(-7, 0), v(10, -16), v(30, -28)], half: 3, lane: false },
-  { pts: [v(-45, 25), v(-30, 4), v(-12, -14), v(8, -24), v(28, -32)], half: 3, lane: false },
+  { pts: [v(-33, -13), v(-28, -2), v(-22, 10), v(-14, 5)], half: 3.2, lane: false },
+  { pts: [v(15, 24), v(11, 12), v(14, -5)], half: 3.2, lane: false },
+  { pts: [v(-15, -24), v(-10, -12), v(-14, 5)], half: 3.2, lane: false },
+  { pts: [v(30, 13), v(29, 0), v(34, -14)], half: 3.2, lane: false },
+  { pts: [v(-24, 23), v(-21, 15), v(-14, 5)], half: 3, lane: false },
+  { pts: [v(24, -23), v(20, -14), v(14, -5)], half: 3, lane: false },
 ];
 
 export const CLEARINGS: { c: Vec; r: number }[] = [
-  { c: v(0, 0), r: 7 },
-  { c: v(-20, 16), r: 5 },
-  { c: v(20, -16), r: 5 },
-  { c: v(-18, -14), r: 4.5 },
-  { c: v(18, 14), r: 4.5 },
+  { c: v(-24, 23), r: 6 },
+  { c: v(24, -23), r: 6 },
+  { c: v(-33, -13), r: 5 },
+  { c: v(15, 24), r: 5 },
+  { c: v(-15, -24), r: 5 },
+  { c: v(30, 13), r: 5 },
   { c: v(-54, 28), r: 12 },
   { c: v(54, -28), r: 12 },
 ];
@@ -46,16 +51,19 @@ export const FOUNTAIN = [v(-60, 32), v(60, -32)] as const;
 export const FOUNTAIN_R = 6;
 
 export const CAMPS = [
-  { pos: v(0, 0), big: true },
-  { pos: v(-20, 16), big: false },
-  { pos: v(20, -16), big: false },
+  { pos: v(-24, 23), big: true }, // Baron pit
+  { pos: v(24, -23), big: true }, // Dragon pit
+  { pos: v(-33, -13), big: false },
+  { pos: v(15, 24), big: false },
+  { pos: v(-15, -24), big: false },
+  { pos: v(30, 13), big: false },
 ];
 
 /** Torres externas/internas nas três rotas, uma torre de base e o altar. */
 export function towerLayout(team: 0 | 1) {
   const positions = team === 0
-    ? [v(-15, 36), v(-39, 36), v(-14, 5), v(-34, 14), v(-40, -14), v(-20, -34), v(-46, 24), v(-54, 28)]
-    : [v(10, 27), v(31, 10), v(14, -5), v(34, -14), v(8, -37), v(34, -33), v(46, -24), v(54, -28)];
+    ? [v(-20, -39), v(-48, -35), v(-14, 5), v(-34, 14), v(-15, 39), v(-45, 34), v(-46, 24), v(-54, 28)]
+    : [v(16, -39), v(40, -31), v(14, -5), v(34, -14), v(43, 31), v(58, 12), v(46, -24), v(54, -28)];
   return {
     towers: [
       { pos: positions[0]!, lane: 0, tier: 0 },

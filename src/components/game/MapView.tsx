@@ -34,9 +34,27 @@ function useGroundTexture() {
       const S = 16, tileCells = 8;
       for (let row = 0; row < ROWS; row++) for (let col = 0; col < COLS; col++) {
         const idx = row * COLS + col;
-        const image = terrain[idx] === 2 ? stone : grass;
+        const isLane = terrain[idx] === 2;
+        const image = isLane ? stone : grass;
         const crop = image.width / tileCells;
+        if (isLane) {
+          // Warm packed earth under a restrained stone overlay gives the lane
+          // dirt-and-slab character while keeping its route easy to read.
+          const shade = ((col * 37 + row * 19) % 13) - 6;
+          ctx.fillStyle = `rgb(${180 + shade}, ${151 + shade}, ${101 + shade})`;
+          ctx.fillRect(col * S, row * S, S, S);
+          ctx.globalAlpha = 0.32;
+        }
         ctx.drawImage(image, (col % tileCells) * crop, (row % tileCells) * crop, crop, crop, col * S, row * S, S, S);
+        ctx.globalAlpha = 1;
+        if (isLane && (col * 13 + row * 7) % 5 === 0) {
+          const px = col * S + ((col * 5 + row * 3) % 11) + 2;
+          const py = row * S + ((row * 7 + col * 2) % 11) + 2;
+          ctx.fillStyle = "rgba(222, 197, 145, 0.55)";
+          ctx.beginPath();
+          ctx.ellipse(px, py, 2.2, 1.1, ((col + row) % 4) * 0.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
         if (!walkable[idx]) {
           ctx.globalAlpha = 0.45;
           ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--terrain-forest").trim();
@@ -99,15 +117,15 @@ export function MapView() {
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
     spots.trees.forEach((t, i) => {
       m.compose(p.set(t.x, 0.6 * t.s, t.z), q.identity(), s.set(t.s, t.s, t.s)); trunkMesh.setMatrixAt(i, m);
-      // Three overlapping foliage tiers replace the single bare cone with a
-      // fuller, varied canopy while retaining a low draw-call count.
+      // Layered, faceted leaf clusters make the forest canopy fuller and less
+      // spike-like while retaining a low draw-call count.
       for (let tier = 0; tier < 3; tier++) {
         const index = i * 3 + tier;
-        const spread = 1 - tier * 0.22;
-        m.compose(p.set(t.x, (1.2 + tier * 0.76) * t.s, t.z), q, s.set(t.s * spread, t.s * (1.35 - tier * 0.08), t.s * spread));
+        const spread = 1 - tier * 0.2;
+        m.compose(p.set(t.x, (1.22 + tier * 0.58) * t.s, t.z), q, s.set(t.s * spread, t.s * (0.9 - tier * 0.08), t.s * spread));
         crownMesh.setMatrixAt(index, m);
-        const foliage = (colors["forest"] ?? new THREE.Color()).clone().multiplyScalar(1.55 + tier * 0.16 + (i % 4) * 0.06);
-        if (i % 3 === 0) foliage.offsetHSL(0.025, 0.08, 0.015);
+        const foliage = (colors["forest"] ?? new THREE.Color()).clone().multiplyScalar(1.3 + tier * 0.12 + (i % 4) * 0.08);
+        foliage.offsetHSL((i % 5) * 0.008, 0.04 + (i % 3) * 0.025, (tier - 1) * 0.018);
         crownMesh.setColorAt(index, foliage);
       }
     });
@@ -132,8 +150,8 @@ export function MapView() {
         <meshStandardMaterial color={colors["bark"]} flatShading />
       </instancedMesh>
       <instancedMesh ref={crowns} args={[undefined, undefined, spots.trees.length * 3]}>
-        <coneGeometry args={[1.05, 1.8, 7]} />
-        <meshStandardMaterial flatShading roughness={0.88} />
+        <icosahedronGeometry args={[1, 1]} />
+        <meshStandardMaterial flatShading roughness={0.94} />
       </instancedMesh>
       <instancedMesh ref={rocks} args={[undefined, undefined, spots.rk.length]}>
         <dodecahedronGeometry args={[0.8, 0]} />

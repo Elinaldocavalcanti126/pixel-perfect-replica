@@ -16,9 +16,12 @@ export function RiverAndTorches() {
   const water = useMemo(() => {
     const geometry = new THREE.BufferGeometry();
     const positions: number[] = [], uv: number[] = [], indices: number[] = [];
+    // inRiver measures width perpendicular to the diagonal; the mesh is built
+    // along horizontal X slices, so convert to the matching X half-width.
+    const halfWidthX = riverWidth * Math.SQRT2;
     for (let i = 0; i <= 84; i++) {
       const z = i - 42, x = riverCenter(z);
-      positions.push(x - riverWidth, 0.025, z, x + riverWidth, 0.025, z);
+      positions.push(x - halfWidthX, 0.025, z, x + halfWidthX, 0.025, z);
       uv.push(0, i / 84, 1, i / 84);
       if (i < 84) { const a = i * 2; indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
     }

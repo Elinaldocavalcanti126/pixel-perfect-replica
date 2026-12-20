@@ -1,7 +1,7 @@
 import type { DamageEvent, Entity, Fx, KillEvent, Projectile, Stats, Team, Vec, Zone } from "../types";
 import { heroById, XP_TABLE } from "../data/heroes";
 import { itemById } from "../data/items";
-import { FOUNTAIN } from "../map/map";
+import { CAMPS, FOUNTAIN } from "../map/map";
 
 const emptyStatus = () => ({
   slowUntil: 0, slowFactor: 1, rootUntil: 0, stunUntil: 0, tauntUntil: 0, tauntBy: -1,
@@ -30,7 +30,7 @@ export class World {
   winner: Team | null = null;
   playerId = -1;
   nextWave = 5;
-  campRespawn: number[] = [3, 3, 3];
+  campRespawn: number[] = CAMPS.map(() => 3);
   input: Input = { mouse: { x: 0, z: 0 }, targeting: -1 };
   paused = false;
   messages: { t: number; text: string }[] = [];
