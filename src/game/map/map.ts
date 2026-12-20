@@ -1,6 +1,6 @@
 import type { Vec } from "../types";
 
-/** Mapa 5v5 de três rotas com selva central e rotas de flanco. */
+/** Mapa 5v5 de três rotas diagonais, bases em cantos opostos e selva central. */
 export const MAP_W = 132;
 export const MAP_H = 84;
 export const MIN_X = -MAP_W / 2;
@@ -17,52 +17,56 @@ interface Corridor {
 
 const v = (x: number, z: number): Vec => ({ x, z });
 
-export const TOP_LANE: Vec[] = [v(-50, -5), v(-43, -25), v(-22, -31), v(22, -31), v(43, -25), v(50, -5)];
-export const MID_LANE: Vec[] = [v(-50, 0), v(-40, 0), v(-22, 0), v(22, 0), v(40, 0), v(50, 0)];
-export const BOT_LANE: Vec[] = TOP_LANE.map((p) => v(p.x, -p.z));
+// Team 0 defende o canto sudoeste e team 1 o nordeste. As três rotas
+// contornam a selva central e convergem junto às bases, como numa arena MOBA.
+export const TOP_LANE: Vec[] = [v(-54, 28), v(-39, 36), v(-15, 36), v(10, 27), v(31, 10), v(54, -28)];
+export const MID_LANE: Vec[] = [v(-54, 28), v(-34, 14), v(-14, 5), v(14, -5), v(34, -14), v(54, -28)];
+export const BOT_LANE: Vec[] = [v(-54, 28), v(-48, 8), v(-40, -14), v(-20, -34), v(8, -37), v(54, -28)];
 
 export const CORRIDORS: Corridor[] = [
   { pts: TOP_LANE, half: 4.5, lane: true },
   { pts: MID_LANE, half: 4.5, lane: true },
   { pts: BOT_LANE, half: 4.5, lane: true },
-  { pts: [v(-32, -28), v(-14, -10), v(0, 0), v(14, 10), v(32, 28)], half: 3, lane: false },
-  { pts: [v(-32, 28), v(-14, 10), v(0, 0), v(14, -10), v(32, -28)], half: 3, lane: false },
+  { pts: [v(-42, 28), v(-24, 16), v(-7, 0), v(10, -16), v(30, -28)], half: 3, lane: false },
+  { pts: [v(-45, 25), v(-30, 4), v(-12, -14), v(8, -24), v(28, -32)], half: 3, lane: false },
 ];
 
 export const CLEARINGS: { c: Vec; r: number }[] = [
-  { c: v(0, 0), r: 6.5 },
-  { c: v(-14, 10), r: 4.5 },
-  { c: v(14, -10), r: 4.5 },
-  { c: v(-14, -10), r: 4 },
-  { c: v(14, 10), r: 4 },
-  { c: v(-54, 0), r: 12 },
-  { c: v(54, 0), r: 12 },
+  { c: v(0, 0), r: 7 },
+  { c: v(-20, 16), r: 5 },
+  { c: v(20, -16), r: 5 },
+  { c: v(-18, -14), r: 4.5 },
+  { c: v(18, 14), r: 4.5 },
+  { c: v(-54, 28), r: 12 },
+  { c: v(54, -28), r: 12 },
 ];
 
-export const BASE = [v(-54, 0), v(54, 0)] as const;
-export const FOUNTAIN = [v(-60, 0), v(60, 0)] as const;
+export const BASE = [v(-54, 28), v(54, -28)] as const;
+export const FOUNTAIN = [v(-60, 32), v(60, -32)] as const;
 export const FOUNTAIN_R = 6;
 
 export const CAMPS = [
   { pos: v(0, 0), big: true },
-  { pos: v(-14, 10), big: false },
-  { pos: v(14, -10), big: false },
+  { pos: v(-20, 16), big: false },
+  { pos: v(20, -16), big: false },
 ];
 
 /** Torres externas/internas nas três rotas, uma torre de base e o altar. */
 export function towerLayout(team: 0 | 1) {
-  const s = team === 0 ? -1 : 1;
+  const positions = team === 0
+    ? [v(-15, 36), v(-39, 36), v(-14, 5), v(-34, 14), v(-40, -14), v(-20, -34), v(-46, 24), v(-54, 28)]
+    : [v(10, 27), v(31, 10), v(14, -5), v(34, -14), v(8, -37), v(34, -33), v(46, -24), v(54, -28)];
   return {
     towers: [
-      { pos: v(22 * s, -31), lane: 0, tier: 0 },
-      { pos: v(42 * s, -24), lane: 0, tier: 1 },
-      { pos: v(22 * s, 0), lane: 1, tier: 0 },
-      { pos: v(42 * s, 0), lane: 1, tier: 1 },
-      { pos: v(22 * s, 31), lane: 2, tier: 0 },
-      { pos: v(42 * s, 24), lane: 2, tier: 1 },
-      { pos: v(46 * s, 0), lane: -1, tier: 2 },
+      { pos: positions[0]!, lane: 0, tier: 0 },
+      { pos: positions[1]!, lane: 0, tier: 1 },
+      { pos: positions[2]!, lane: 1, tier: 0 },
+      { pos: positions[3]!, lane: 1, tier: 1 },
+      { pos: positions[4]!, lane: 2, tier: 0 },
+      { pos: positions[5]!, lane: 2, tier: 1 },
+      { pos: positions[6]!, lane: -1, tier: 2 },
     ],
-    altar: v(54 * s, 0),
+    altar: positions[7]!,
   };
 }
 
@@ -125,6 +129,6 @@ export const cellCenter = (c: number, r: number): Vec => v(MIN_X + (c + 0.5) * C
 export function laneWaypoints(team: 0 | 1, lane: 0 | 1 | 2): Vec[] {
   const route = lane === 0 ? TOP_LANE : lane === 1 ? MID_LANE : BOT_LANE;
   const pts = route.map((p) => ({ ...p }));
-  const full = [v(-54, 0), ...pts, v(54, 0)];
+  const full = [BASE[0], ...pts.slice(1, -1), BASE[1]];
   return team === 0 ? full : full.reverse();
 }

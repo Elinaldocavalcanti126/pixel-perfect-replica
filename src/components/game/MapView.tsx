@@ -1,6 +1,6 @@
 import { useMemo, useEffect, useRef } from "react";
 import * as THREE from "three";
-import { COLS, ROWS, MIN_X, MIN_Z, MAP_W, MAP_H, walkable, terrain, cellCenter, FOUNTAIN } from "@/game/map/map";
+import { COLS, ROWS, MIN_X, MIN_Z, MAP_W, MAP_H, walkable, terrain, cellCenter, FOUNTAIN, CAMPS } from "@/game/map/map";
 import stoneUrl from "@/assets/terrain/mossy-stones.jpg";
 import grassUrl from "@/assets/terrain/painted-grass.jpg";
 import { inRiver, TORCH_SPOTS } from "./terrainDetails";
@@ -77,6 +77,19 @@ export function MapView() {
           else rk.push({ x: p.x, z: p.z, s: 0.8 + r() * 1.2, ry: r() * 6 });
         }
       }
+    // A broken stone rim frames the playable island like a carved arena.
+    const addRimRock = (x: number, z: number) => {
+      if (FOUNTAIN.some((f) => Math.hypot(x - f.x, z - f.z) < 10)) return;
+      rk.push({ x, z, s: 1.25 + r() * 0.9, ry: r() * 6 });
+    };
+    for (let x = MIN_X + 1; x < MIN_X + MAP_W; x += 2.6) {
+      for (const z of [MIN_Z + 1.4, MIN_Z + MAP_H - 1.4])
+        addRimRock(x + (r() - 0.5) * 1.2, z);
+    }
+    for (let z = MIN_Z + 3; z < MIN_Z + MAP_H - 2; z += 2.6) {
+      for (const x of [MIN_X + 1.4, MIN_X + MAP_W - 1.4])
+        addRimRock(x, z + (r() - 0.5) * 1.2);
+    }
     return { trees, rk };
   }, []);
 
@@ -127,11 +140,30 @@ export function MapView() {
         <meshStandardMaterial color={colors["stone"]} flatShading />
       </instancedMesh>
       {FOUNTAIN.map((f, i) => (
-        <group key={i} position={[f.x, 0, f.z]}>
-          <mesh position-y={0.1}><cylinderGeometry args={[5.5, 6, 0.2, 24]} /><meshStandardMaterial color="#6e6a5e" flatShading /></mesh>
-          <mesh position-y={0.25}><cylinderGeometry args={[4.6, 4.6, 0.1, 24]} /><meshStandardMaterial color={i === 0 ? "#3b6fb6" : "#b6463b"} emissive={i === 0 ? "#1d3d70" : "#702018"} emissiveIntensity={0.6} /></mesh>
+        <group key={i} position={[f.x, 0, f.z]} rotation-y={Math.PI / 4}>
+          <mesh position-y={0.1} receiveShadow><cylinderGeometry args={[7.4, 8, 0.3, 8]} /><meshStandardMaterial color={colors["stone"]} flatShading roughness={0.9} /></mesh>
+          <mesh position-y={0.29}><cylinderGeometry args={[6.2, 6.7, 0.18, 8]} /><meshStandardMaterial color="#343b42" flatShading roughness={0.8} /></mesh>
+          <mesh position-y={0.4}><cylinderGeometry args={[4.8, 5.2, 0.12, 8]} /><meshStandardMaterial color={i === 0 ? "#3b6fb6" : "#b6463b"} emissive={i === 0 ? "#1d3d70" : "#702018"} emissiveIntensity={0.6} roughness={0.6} /></mesh>
+          <mesh position-y={0.51}><cylinderGeometry args={[2.2, 2.8, 0.12, 8]} /><meshStandardMaterial color={i === 0 ? "#78caff" : "#ff8b67"} emissive={i === 0 ? "#258bdf" : "#dc452d"} emissiveIntensity={1.25} roughness={0.35} /></mesh>
         </group>
       ))}
+      {CAMPS.map((camp, i) => {
+        const radius = camp.big ? 4.8 : 3.2;
+        return <group key={`camp-clearing-${i}`} position={[camp.pos.x, 0, camp.pos.z]}>
+          <mesh rotation-x={-Math.PI / 2} position-y={0.035} receiveShadow>
+            <circleGeometry args={[radius, 20]} />
+            <meshStandardMaterial color={camp.big ? "#302b28" : "#39352d"} roughness={1} />
+          </mesh>
+          <mesh rotation-x={Math.PI / 2} position-y={0.09}>
+            <torusGeometry args={[radius - 0.28, camp.big ? 0.2 : 0.14, 5, 24]} />
+            <meshStandardMaterial color={colors["stone"]} flatShading roughness={0.95} />
+          </mesh>
+          {camp.big && <mesh rotation-x={-Math.PI / 2} position-y={0.055}>
+            <ringGeometry args={[1.4, 2.3, 8]} />
+            <meshStandardMaterial color="#67543a" emissive="#2c2113" emissiveIntensity={0.45} roughness={0.85} />
+          </mesh>}
+        </group>;
+      })}
       <RiverAndTorches />
     </group>
   );
